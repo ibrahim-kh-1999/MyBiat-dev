@@ -1,0 +1,9 @@
+:root{ --biat-blue:#001a72; --biat-orange:#ff7a00; }
+body{ margin:0; font-family: Roboto, Arial, sans-serif; background:#f7f7fb; color:#222; }
+header{ background:var(--biat-blue); color:#fff; padding:12px 20px; }
+.btn{ background:var(--biat-orange); color:#fff; border:none; padding:10px 16px; border-radius:8px; cursor:pointer; }
+.container{ max-width:960px; margin:24px auto; padding:0 16px; }
+.card{ background:#fff; border-radius:12px; padding:16px; box-shadow:0 8px 24px rgba(0,0,0,0.06); margin-bottom:16px; }
+label{ display:block; margin:8px 0 4px; }
+input,select{ width:100%; padding:10px; border:1px solid #ddd; border-radius:8px; }
+.step-actions{ display:flex; gap:8px; justify-content:flex-end; }

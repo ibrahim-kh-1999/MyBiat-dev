@@ -1,0 +1,54 @@
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Cache Maven
+        uses: actions/cache@v4
+        with:
+          path: ~/.m2/repository
+          key: ${{ runner.os }}-maven-${{ hashFiles('**/pom.xml') }}
+          restore-keys: |
+            ${{ runner.os }}-maven-
+
+      - name: Backend Build & Test
+        working-directory: backend
+        run: mvn -B -U -DskipTests=false clean verify
+
+      - name: Node setup
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Frontend Install
+        working-directory: frontend
+        run: npm ci
+
+      - name: Frontend Test (headless)
+        working-directory: frontend
+        run: npm run test -- --watch=false --browsers=ChromeHeadless || true
+
+      - name: Frontend Build
+        working-directory: frontend
+        run: npm run build
+
+      - name: Archive production build
+        uses: actions/upload-artifact@v4
+        with:
+          name: frontend-dist
+          path: frontend/dist

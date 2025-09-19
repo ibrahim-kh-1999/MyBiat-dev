@@ -1,0 +1,86 @@
+{
+  "info": {
+    "name": "MyBiat API",
+    "_postman_id": "b3a0b5d1-aaaa-bbbb-cccc-com2wrfto4n4",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Login",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "http://localhost:8080/api/auth/login",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8080",
+          "path": [
+            "api",
+            "auth",
+            "login"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\": \"admin1@mybiat.tn\", \"password\": \"admin123\"}"
+        }
+      }
+    },
+    {
+      "name": "Submit Application",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "http://localhost:8080/api/onboarding/apply",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8080",
+          "path": [
+            "api",
+            "onboarding",
+            "apply"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"civility\": \"Monsieur\", \"last_name\": \"BEN ALI\", \"first_name\": \"Mohamed\", \"email\": \"m.benali@example.com\", \"confirm_email\": \"m.benali@example.com\", \"id_type\": \"CIN\", \"id_number\": \"12345678\", \"phone\": \"+21620123456\"}"
+        }
+      }
+    },
+    {
+      "name": "Admin - List Apps",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "http://localhost:8080/api/admin/applications",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8080",
+          "path": [
+            "api",
+            "admin",
+            "applications"
+          ]
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,106 @@
+openapi: 3.0.3
+info:
+  title: MyBiat API
+  version: 1.0.0
+servers:
+  - url: http://localhost:8080
+paths:
+  /api/auth/login:
+    post:
+      summary: Login
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                email: { type: string }
+                password: { type: string }
+      responses:
+        '200':
+          description: OK
+  /api/onboarding/apply:
+    post:
+      summary: Soumettre demande d'ouverture
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AccountApplication'
+      responses:
+        '200': { description: OK }
+        '400': { description: Blacklist match }
+  /api/onboarding/documents:
+    post:
+      summary: Upload d'un document lié à la demande
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                type: { type: string }
+                file: { type: string, format: binary }
+      responses:
+        '200': { description: OK }
+  /api/admin/applications:
+    get:
+      summary: Lister demandes
+      responses:
+        '200': { description: OK }
+  /api/admin/applications/{id}/approve:
+    post:
+      summary: Valider la demande
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: integer }
+      responses:
+        '200': { description: OK }
+  /api/admin/applications/{id}/reject:
+    post:
+      summary: Rejeter la demande
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: integer }
+      responses:
+        '200': { description: OK }
+  /api/admin/blacklist/upload:
+    post:
+      summary: Importer CSV blacklist
+      responses:
+        '200': { description: OK }
+components:
+  schemas:
+    AccountApplication:
+      type: object
+      properties:
+        civility: { type: string }
+        last_name: { type: string }
+        first_name: { type: string }
+        maiden_name: { type: string }
+        email: { type: string }
+        confirm_email: { type: string }
+        existing_client: { type: boolean }
+        id_type: { type: string }
+        id_number: { type: string }
+        id_issued_date: { type: string, format: date }
+        id_expiry_date: { type: string, format: date }
+        birth_date: { type: string, format: date }
+        birth_place: { type: string }
+        nationality: { type: string }
+        address_line: { type: string }
+        city: { type: string }
+        postal_code: { type: string }
+        phone: { type: string }
+        employment_status: { type: string }
+        employer: { type: string }
+        monthly_income: { type: number }
+        pep: { type: boolean }
+        fatca: { type: boolean }
