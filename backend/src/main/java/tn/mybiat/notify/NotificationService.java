@@ -6,6 +6,8 @@ import org.springframework.stereotype.Service;
 
 @Service
 public class NotificationService {
+  @Value("${sendgrid.apiKey}") private String apiKey;
+  @Value("${sendgrid.from}") private String from;
   private final RabbitTemplate rabbit;
 
   public static final String QUEUE_EMAIL = "notifications.email";

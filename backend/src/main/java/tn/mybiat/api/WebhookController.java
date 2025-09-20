@@ -13,16 +13,15 @@ public class WebhookController {
 
   public WebhookController(AccountApplicationRepository repo) { this.repo = repo; }
 
-  // Stub DocuSign webhook
+  // DocuSign webhook
   @PostMapping("/docusign")
-  public ResponseEntity<?> docusign(@RequestBody Map<String,Object> body) {
-    // expect {applicationId: 123, status: "signed"}
-    Long id = Long.valueOf(body.get("applicationId").toString());
-    var app = repo.findById(id).orElse(null);
-    if (app != null && "signed".equalsIgnoreCase(String.valueOf(body.get("status")))) {
-      app.setStatus("SIGNED");
-      repo.save(app);
+  public ResponseEntity<Void> docusignWebhook(@RequestBody Map<String,Object> payload){
+    // TODO: vérifier X-DocuSign-Signature-1 si tu configures la validation
+    // Parsing simple: status == completed -> application.setStatus("SIGNED")
+    var status = String.valueOf(payload.getOrDefault("status", ""));
+    if ("completed".equalsIgnoreCase(status)) {
+      // ... charger application par référence (customField, etc.) et avancer l’état
     }
-    return ResponseEntity.ok(Map.of("ok", true));
+    return ResponseEntity.ok().build();
   }
 }

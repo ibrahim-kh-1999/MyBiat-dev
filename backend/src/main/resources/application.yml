@@ -1,4 +1,8 @@
 spring:
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 20MB
   application:
     name: mybiat
   datasource:
@@ -29,19 +33,20 @@ mybiat:
     region: ${S3_REGION:eu-west-1}
     accessKey: ${S3_ACCESS_KEY:minioadmin}
     secretKey: ${S3_SECRET_KEY:minioadmin}
-    bucket: ${S3_BUCKET:mybiat-docs}
+    bucket: ${S3_BUCKET:mybiat}
     pathStyle: ${S3_USE_PATH_STYLE:true}
   clamav:
     host: ${CLAMAV_HOST:localhost}
     port: ${CLAMAV_PORT:3310}
   ocr:
-    enabled: ${OCR_ENABLED:false}
+    tessdata-path: ${TESSDATA_PATH:/usr/share/tesseract-ocr/4.00/tessdata}
+    langs: ${OCR_LANGS:eng+fra+ara}
   docusign:
     enabled: ${DOCUSIGN_ENABLED:false}
   twilio:
-    enabled: ${TWILIO_ENABLED:false}
+    enabled: ${TWILIO_ENABLED:true}
   sendgrid:
-    enabled: ${SENDGRID_ENABLED:false}
+    enabled: ${SENDGRID_ENABLED:true}
 
 springdoc:
   api-docs:

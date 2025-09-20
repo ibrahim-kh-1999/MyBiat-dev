@@ -8,6 +8,12 @@ RUN mvn -q -B -DskipTests package
 
 # ===== Runtime =====
 FROM eclipse-temurin:17-jre
+# Tesseract + langues eng/fra/ara
+RUN apt-get update && apt-get install -y \
+    tesseract-ocr tesseract-ocr-eng tesseract-ocr-fra tesseract-ocr-ara \
+ && rm -rf /var/lib/apt/lists/*
+
+ENV TESSDATA_PREFIX=/usr/share/tesseract-ocr/4.00/tessdata
 WORKDIR /app
 COPY --from=build /app/target/mybiat-backend-1.0.0.jar app.jar
 EXPOSE 8080

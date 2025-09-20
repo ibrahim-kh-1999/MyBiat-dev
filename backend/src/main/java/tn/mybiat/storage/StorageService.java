@@ -5,46 +5,61 @@ import io.minio.errors.*;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import java.io.InputStream;
+import java.util.concurrent.TimeUnit;
+
 import io.minio.http.Method;
+import org.springframework.web.multipart.MultipartFile;
+import tn.mybiat.security.ClamAVService;
 
 @Service
 public class StorageService {
   private final MinioClient client;
-  private final String bucket;
+  private final ClamAVService clam;
+  @Value("${s3.bucket}") String bucket;
 
   public StorageService(
       @Value("${mybiat.s3.endpoint}") String endpoint,
       @Value("${mybiat.s3.accessKey}") String accessKey,
       @Value("${mybiat.s3.secretKey}") String secretKey,
-      @Value("${mybiat.s3.bucket}") String bucket,
+      ClamAVService bucket,
       @Value("${mybiat.s3.pathStyle}") boolean pathStyle
   ) {
     this.client = MinioClient.builder()
       .endpoint(endpoint)
       .credentials(accessKey, secretKey)
       .build();
-    this.bucket = bucket;
+    this.clam = bucket;
   }
 
-  public void put(String objectKey, InputStream stream, long size, String contentType) throws Exception {
-    ensureBucket();
-    client.putObject(
-      PutObjectArgs.builder()
-        .bucket(bucket)
-        .object(objectKey)
-        .stream(stream, size, -1)
-        .contentType(contentType)
-        .build());
+  public void put(String objectKey, MultipartFile file) throws Exception {
+    try (InputStream in = file.getInputStream()) {
+      if (!clam.isClean(in)) {
+        throw new IllegalStateException("Fichier infecté détecté par ClamAV");
+      }
+    }
+    try (InputStream in2 = file.getInputStream()) {
+      client.putObject(PutObjectArgs.builder()
+              .bucket(bucket)
+              .object(objectKey)
+              .stream(in2, file.getSize(), -1)
+              .contentType(file.getContentType())
+              .build());
+    }
   }
 
-  public String presignedGet(String objectKey) throws Exception {
-    return client.getPresignedObjectUrl(
-      GetPresignedObjectUrlArgs.builder().method(Method.GET).bucket(bucket).object(objectKey).build()
-    );
+  public String presignGet(String objectKey, int minutes) throws Exception {
+    return client.getPresignedObjectUrl(GetPresignedObjectUrlArgs.builder()
+            .bucket(bucket).object(objectKey)
+            .method(Method.GET)
+            .expiry(minutes, TimeUnit.MINUTES)
+            .build());
   }
 
-  private void ensureBucket() throws Exception {
-    boolean exists = client.bucketExists(BucketExistsArgs.builder().bucket(bucket).build());
-    if (!exists) client.makeBucket(MakeBucketArgs.builder().bucket(bucket).build());
+  public String presignPut(String objectKey, int minutes) throws Exception {
+    return client.getPresignedObjectUrl(GetPresignedObjectUrlArgs.builder()
+            .bucket(bucket).object(objectKey)
+            .method(Method.PUT)
+            .expiry(minutes, TimeUnit.MINUTES)
+            .build());
   }
 }

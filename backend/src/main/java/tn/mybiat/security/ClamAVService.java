@@ -8,7 +8,10 @@ import org.springframework.stereotype.Component;
 
 @Component
 public class ClamAVService {
+  @Value("${clamav.host:localhost}")
   private final String host;
+
+  @Value("${clamav.port:3310}")
   private final int port;
 
   public ClamAVService(@Value("${mybiat.clamav.host}") String host, @Value("${mybiat.clamav.port}") int port) {
@@ -16,26 +19,35 @@ public class ClamAVService {
     this.port = port;
   }
 
-  public boolean scan(byte[] data) {
+  // protocole INSTREAM (chunked)
+  public boolean isClean(InputStream data) throws Exception {
     try (Socket socket = new Socket(host, port)) {
-      OutputStream out = socket.getOutputStream();
-      InputStream in = socket.getInputStream();
-      out.write("zINSTREAM\0".getBytes());
-      int chunk = 2048;
-      int offset = 0;
-      while (offset < data.length) {
-        int len = Math.min(chunk, data.length - offset);
-        out.write(new byte[] {(byte)(len >> 24), (byte)(len >> 16), (byte)(len >> 8), (byte)(len)});
-        out.write(data, offset, len);
-        offset += len;
+      socket.setSoTimeout(120_000);
+      OutputStream os = socket.getOutputStream();
+      os.write("zINSTREAM\0".getBytes());  // 'z' pour disable scan size limit (si activé)
+      os.flush();
+
+      byte[] buf = new byte[8192];
+      int read;
+      while ((read = data.read(buf)) >= 0) {
+        byte[] size = new byte[] {
+                (byte)(read >> 24), (byte)(read >> 16), (byte)(read >> 8), (byte)read
+        };
+        os.write(size);
+        os.write(buf, 0, read);
       }
-      out.write(new byte[] {0,0,0,0});
-      out.flush();
-      byte[] buf = in.readNBytes(200);
-      String res = new String(buf);
-      return res.contains("OK");
-    } catch (Exception e) {
-      return true; // fail-open for dev mode; in prod set DOC to false
+      os.write(new byte[]{0,0,0,0});
+      os.flush();
+
+      StringBuilder resp = new StringBuilder();
+      int ch;
+      InputStream is = socket.getInputStream();
+      while ((ch = is.read()) != -1) resp.append((char) ch);
+
+      String s = resp.toString();
+      return s.contains("OK");
     }
   }
+
+
 }
